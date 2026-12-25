@@ -1,0 +1,40 @@
+# Fork-only proof, never sent upstream. scripts/fork_proof.py --kit go fills the @...@ and pushes this file alone to a new
+# branch of our fork, beside proof_kit.py (its docstring says what each part checks).
+name: pc-proof
+on:
+  push:
+    branches: ["pc/caza-198-IE1-proof-3"]
+permissions:
+  contents: read
+env:
+  KIT: go
+  BASE: "5cb121ce830bb4023e58116de5d8cd1951c58f9b"
+  RED: "c7051761151b58abd2b5cf828585b963853cbf18"
+  GREEN: "028a23551879751ce52cdbbb68d50f82ad530201"
+  REVERT: "d520a3d2a038ef4db2da5b34d4c4b0d0e84cfcfc"
+  MUTATION: ""
+  SETUP: "go mod download"
+  RUNNER: "go test -v -count=1"
+  TEST: ". -run '^TestIntEqual_FractionalValue$'"
+  REASON: "int_eq:18 on float64\\(18\\.9\\)"
+  REPEAT: "10"
+  SUITE: "go test -race ./..."
+  CASES: "cases.sh"
+jobs:
+  proof:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["alone", "suite-red", "suite-green", "cases"]
+    steps:
+      - uses: actions/checkout@v7
+        with: {path: kit, persist-credentials: false}
+      - uses: actions/checkout@v7
+        with: {path: src, ref: "028a23551879751ce52cdbbb68d50f82ad530201", fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-go@v7
+        with: {go-version: "", go-version-file: src/go.mod, cache-dependency-path: src/go.sum}
+      - run: /usr/bin/python3 -X utf8 "$GITHUB_WORKSPACE/kit/proof_kit.py" "${{ matrix.part }}"
+        working-directory: src
