@@ -1,0 +1,40 @@
+# Fork-only proof, never sent upstream. scripts/fork_proof.py --kit go fills the @...@ and pushes this file alone to a new
+# branch of our fork, beside proof_kit.py (its docstring says what each part checks).
+name: pc-proof
+on:
+  push:
+    branches: ["pc/caza-217-DT1-proof"]
+permissions:
+  contents: read
+env:
+  KIT: go
+  BASE: "453b157838895ece9abb9996f5044cfc0601d93e"
+  RED: "e2b99493b3f92698a51e99abc1e779549a115fcc"
+  GREEN: "f754da72f97ffbdc8418d3771e5af2110a7f85fc"
+  REVERT: "11d3dc6b1116c44ac5452f7b54e196b536d9c74c"
+  MUTATION: ""
+  SETUP: "go mod download"
+  RUNNER: "go test -v -count=1"
+  TEST: ". -run '^TestNumber(Rules|Funcs)_DefinedType'"
+  REASON: "definedInt\\(18\\) int_eq:18"
+  REPEAT: "10"
+  SUITE: "go test -coverprofile=\"profile.cov\" ./... && go test -race ./... && go vet ./... && test -z \"$(gofmt -l validators_compare.go validators_string.go number_defined_type_test.go)\""
+  CASES: "cases.go"
+jobs:
+  proof:
+    name: ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["alone", "suite-red", "suite-green", "cases"]
+    steps:
+      - uses: actions/checkout@v7
+        with: {path: kit, persist-credentials: false}
+      - uses: actions/checkout@v7
+        with: {path: src, ref: "f754da72f97ffbdc8418d3771e5af2110a7f85fc", fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-go@v7
+        with: {go-version: "", go-version-file: src/go.mod, cache-dependency-path: src/go.sum}
+      - run: /usr/bin/python3 -X utf8 "$GITHUB_WORKSPACE/kit/proof_kit.py" "${{ matrix.part }}"
+        working-directory: src
