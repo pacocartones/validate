@@ -258,7 +258,7 @@ func IsNumeric(v any) bool {
 		return false
 	}
 
-	if s, err := numberToString(v); err == nil {
+	if s, err := strutil.ToString(v); err == nil {
 		return s != "" && rxNumber.MatchString(s)
 	}
 	return false
