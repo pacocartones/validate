@@ -156,7 +156,6 @@ func containsRuleArg(list, arg any) bool {
 // IntEqual check
 func IntEqual(val any, wantVal int64) bool {
 	// mathutil.Int64 only knows the predeclared types, not eg. type Age int
-	val = ivalidators.Underlying(val)
 
 	// mathutil.Int64 cuts the fraction of a float and rounds a numeric string
 	if ivalidators.HasFraction(val) {
