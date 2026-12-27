@@ -229,7 +229,7 @@ func IsAlphaDash(s string) bool { return s != "" && rxAlphaDash.MatchString(s) }
 // second try on the underlying value for a defined type (eg. type Age int). A type with
 // its own String() is checked by that text.
 func numberToString(v any) (string, error) {
-	s, err := strutil.ToString(v)
+	s, err := strutil.ToString(ivalidators.Underlying(v))
 	if err != nil {
 		return strutil.ToString(ivalidators.Underlying(v))
 	}
