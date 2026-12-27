@@ -228,7 +228,7 @@ func IsAlphaDash(s string) bool { return s != "" && rxAlphaDash.MatchString(s) }
 // numberToString is strutil.ToString, which only knows the predeclared types, plus a
 // value of a defined type (eg. type Age int) that has no String() method.
 func numberToString(v any) (string, error) {
-	s, err := strutil.ToString(v)
+	s, err := strutil.ToString(ivalidators.Underlying(v))
 	if err != nil {
 		return strutil.ToString(ivalidators.Underlying(v))
 	}
